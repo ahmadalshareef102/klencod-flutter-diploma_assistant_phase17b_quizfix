@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<style>
+:root{--p:#4f46e5;--p2:#7c3aed;--bg:#f5f6fc;--card:#fff;--tx:#1b1b2f;--mu:#6b6f86;--bd:#e3e5f2;--ok:#10b981;--er:#ef4444;--wa:#f59e0b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1020;--card:#1a1b34;--tx:#ececf8;--mu:#a3a6c2;--bd:#2c2e50}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Cairo","Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7;font-size:16px;padding-bottom:40px}
+.hero{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:22px 18px 40px;border-radius:0 0 30px 30px;text-align:center}
+.hero small{opacity:.85;display:block}
+.hero h1{margin:4px 0 2px;font-size:22px}
+.hero .sub{opacity:.9;font-size:14px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.info{display:flex;flex-wrap:wrap;gap:8px;margin:-24px auto 6px;justify-content:center}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:30px;padding:4px 12px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+label.l{display:block;font-weight:700;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:2px solid var(--bd);border-radius:14px;padding:12px 14px;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--p)}
+textarea{min-height:110px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));cursor:pointer;margin-top:12px}
+.btn.sec{background:var(--card);color:var(--p);border:2px solid var(--p)}
+.btn:disabled{opacity:.5}
+.note{font-size:13px;color:var(--mu)}
+.err{color:var(--er);font-size:14px;min-height:20px}
+.hide{display:none!important}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 14px;display:flex;align-items:center;gap:12px}
+.bar .nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;background:var(--bg);border-radius:20px;padding:2px 12px;border:1px solid var(--bd)}
+.timer.low{color:var(--er);border-color:var(--er)}
+.prog{height:6px;background:var(--bd)}
+.prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .3s}
+.sec-title{margin:20px 4px 6px;font-weight:700;color:var(--p);font-size:17px}
+.q{scroll-margin-top:70px}
+.q .qt{font-weight:700;margin-bottom:10px;white-space:pre-wrap}
+.q .pts{float:left;font-size:12px;color:var(--mu);background:var(--bg);border-radius:12px;padding:0 10px;margin-right:8px}
+.q .num{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:var(--p);color:#fff;font-size:14px;margin-left:8px}
+.opt{display:flex;align-items:center;gap:10px;border:2px solid var(--bd);border-radius:14px;padding:11px 12px;margin:8px 0;cursor:pointer;background:var(--bg)}
+.opt.on{border-color:var(--p);background:rgba(79,70,229,.1)}
+.opt .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mu);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.opt.on .dot{background:var(--p);border-color:var(--p);color:#fff}
+.q.done .num{background:var(--ok)}
+.qrbox{text-align:center}
+.qrbox canvas{width:100%;max-width:340px;height:auto;image-rendering:pixelated;border:6px solid #fff;border-radius:10px;background:#fff}
+.qrbox .cap{font-weight:700;margin:6px 0}
+.ok-ic{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:36px;line-height:64px;margin:0 auto 8px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal .box{background:var(--card);border-radius:22px;padding:20px;max-width:420px;width:100%}
+.row2{display:flex;gap:10px}.row2 .btn{margin-top:14px}
+</style>
+</head>
+<body>
+
+<div id="s-start">
+  <div class="hero"><small id="h-inst"></small><h1 id="h-title"></h1><div class="sub" id="h-course"></div></div>
+  <div class="wrap">
+    <div class="info" id="h-info"></div>
+    <div class="card">
+      <label class="l" for="inName">اسمك الكامل</label>
+      <input type="text" id="inName" autocomplete="name" placeholder="اكتب اسمك كما هو في كشف الطلاب">
+      <div class="err" id="startErr"></div>
+      <div class="note" id="startNote"></div>
+      <button class="btn" id="btnStart">ابدأ الاختبار</button>
+    </div>
+    <div class="note" style="text-align:center">يعمل هذا الاختبار دون إنترنت. لا تُغلق الصفحة قبل عرض رمز الإجابة.</div>
+  </div>
+</div>
+
+<div id="s-exam" class="hide">
+  <div class="bar"><div class="nm" id="barName"></div><div class="timer hide" id="timer">00:00</div></div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="wrap">
+    <div id="qList"></div>
+    <div class="card"><div class="note" id="answeredNote"></div><button class="btn" id="btnFinish">إنهاء وتسليم الإجابات</button></div>
+  </div>
+</div>
+
+<div id="s-done" class="hide">
+  <div class="hero"><div class="ok-ic">✓</div><h1>تم تسجيل إجاباتك</h1><div class="sub" id="doneName"></div></div>
+  <div class="wrap">
+    <div class="card">
+      <b>الخطوة الأخيرة:</b> اعرض الرمز (أو الرموز) التالي على المدرس ليمسحه بكاميرا جواله.
+      <div class="note" id="multiNote"></div>
+    </div>
+    <div id="qrList"></div>
+    <div class="card">
+      <div class="note">إن تعذّر المسح بالكاميرا، انسخ بيانات الإجابة وأرسلها للمدرس في رسالة.</div>
+      <button class="btn sec" id="btnCopy">نسخ بيانات الإجابة</button>
+      <div class="note" id="copyMsg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hide" id="modal"><div class="box">
+  <div id="mText" style="font-weight:700;margin-bottom:6px"></div><div class="note" id="mSub"></div>
+  <div class="row2"><button class="btn sec" id="mNo">رجوع</button><button class="btn" id="mYes">تسليم</button></div>
+</div></div>
+
+<script>
+window.__EXAM__ = /*EXAM_JSON*/{};
+</script>
+<script>
+/* مولّد رمز QR مدمج (وضع البايت، مستويات تصحيح L وM، الإصدارات 1-40) - بلا اعتماد خارجي */
+var QR = (function () {
+  'use strict';
+  var EXP = [], LOG = [];
+  (function () {
+    var x = 1, i;
+    for (i = 0; i < 256; i++) { EXP[i] = 0; LOG[i] = 0; }
+    for (i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+    for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGen(deg) {
+    var r = [1], i, j, n;
+    for (i = 0; i < deg; i++) {
+      n = []; for (j = 0; j <= r.length; j++) n.push(0);
+      for (j = 0; j < r.length; j++) { n[j] ^= r[j]; n[j + 1] ^= gmul(r[j], EXP[i]); }
+      r = n;
+    }
+    return r;
+  }
+  function rsRem(data, gen) {
+    var deg = gen.length - 1, res = [], i, k, f;
+    for (i = 0; i < deg; i++) res.push(0);
+    for (k = 0; k < data.length; k++) {
+      f = data[k] ^ res.shift(); res.push(0);
+      if (f !== 0) for (i = 0; i < deg; i++) res[i] ^= gmul(gen[i + 1], f);
+    }
+    return res;
+  }
+  var ECC_PER_BLOCK = {
+    L: [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    M: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28]
+  };
+  var NUM_BLOCKS = {
+    L: [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    M: [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49]
+  };
+  var FMT_BITS = { L: 1, M: 0 };
+
+  function rawModules(ver) {
+    var r = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      var na = Math.floor(ver / 7) + 2;
+      r -= (25 * na - 10) * na - 55;
+      if (ver >= 7) r -= 36;
+    }
+    return r;
+  }
+  function dataCodewords(ver, ecl) {
+    return Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ecl][ver] * NUM_BLOCKS[ecl][ver];
+  }
+  function alignPos(ver) {
+    if (ver === 1) return [];
+    var n = Math.floor(ver / 7) + 2;
+    var step = (ver === 32) ? 26 : Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+    var r = [6];
+    for (var pos = ver * 4 + 10; r.length < n; pos -= step) r.splice(1, 0, pos);
+    return r;
+  }
+  function bit(x, i) { return ((x >>> i) & 1) !== 0; }
+
+  function encode(bytes, ecl) {
+    ecl = ecl || 'M';
+    var ver, cap;
+    for (ver = 1; ver <= 40; ver++) {
+      cap = dataCodewords(ver, ecl);
+      var ccBits = ver <= 9 ? 8 : 16;
+      if (4 + ccBits + bytes.length * 8 <= cap * 8) break;
+    }
+    if (ver > 40) throw new Error('too long');
+    var bits = [];
+    function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    put(4, 4); put(bytes.length, ver <= 9 ? 8 : 16);
+    for (var i = 0; i < bytes.length; i++) put(bytes[i], 8);
+    var capBits = cap * 8;
+    put(0, Math.min(4, capBits - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    var data = [];
+    for (i = 0; i < bits.length; i += 8) {
+      var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b);
+    }
+    for (var pad = 0xEC; data.length < cap; pad ^= 0xEC ^ 0x11) data.push(pad);
+
+    // الكتل وتصحيح الأخطاء
+    var nb = NUM_BLOCKS[ecl][ver], eccLen = ECC_PER_BLOCK[ecl][ver];
+    var raw = Math.floor(rawModules(ver) / 8);
+    var nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    var gen = rsGen(eccLen), blocks = [], k = 0;
+    for (i = 0; i < nb; i++) {
+      var dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
+      k += dat.length;
+      var ecc = rsRem(dat, gen);
+      if (i < nShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    var all = [];
+    for (i = 0; i < blocks[0].length; i++) {
+      for (j = 0; j < nb; j++) {
+        if (i !== shortLen - eccLen || j >= nShort) all.push(blocks[j][i]);
+      }
+    }
+
+    var size = ver * 4 + 17, mod = [], fn = [], y, x;
+    for (y = 0; y < size; y++) { mod.push([]); fn.push([]); for (x = 0; x < size; x++) { mod[y].push(false); fn[y].push(false); } }
+    function setFn(px, py, dark) { mod[py][px] = dark; fn[py][px] = true; }
+    for (i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = cx + dx, yy = cy + dy;
+        if (xx >= 0 && xx < size && yy >= 0 && yy < size) setFn(xx, yy, d !== 2 && d !== 4);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    var ap = alignPos(ver), na = ap.length;
+    for (i = 0; i < na; i++) for (j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+        setFn(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    function drawFormat(mask) {
+      var d = (FMT_BITS[ecl] << 3) | mask, rem = d;
+      for (var n = 0; n < 10; n++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var bs = ((d << 10) | rem) ^ 0x5412, q;
+      for (q = 0; q <= 5; q++) setFn(8, q, bit(bs, q));
+      setFn(8, 7, bit(bs, 6)); setFn(8, 8, bit(bs, 7)); setFn(7, 8, bit(bs, 8));
+      for (q = 9; q < 15; q++) setFn(14 - q, 8, bit(bs, q));
+      for (q = 0; q < 8; q++) setFn(size - 1 - q, 8, bit(bs, q));
+      for (q = 8; q < 15; q++) setFn(8, size - 15 + q, bit(bs, q));
+      setFn(8, size - 8, true);
+    }
+    drawFormat(0);
+    if (ver >= 7) {
+      var rem = ver;
+      for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      var vb = (ver << 12) | rem;
+      for (i = 0; i < 18; i++) {
+        var c = bit(vb, i), a = size - 11 + i % 3, bb = Math.floor(i / 3);
+        setFn(a, bb, c); setFn(bb, a, c);
+      }
+    }
+    // وضع البيانات
+    var idx = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (j = 0; j < 2; j++) {
+          x = right - j;
+          var up = ((right + 1) & 2) === 0;
+          y = up ? size - 1 - vert : vert;
+          if (!fn[y][x] && idx < all.length * 8) { mod[y][x] = bit(all[idx >>> 3], 7 - (idx & 7)); idx++; }
+        }
+      }
+    }
+    function applyMask(m) {
+      for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
+        var inv;
+        switch (m) {
+          case 0: inv = (x + y) % 2 === 0; break;
+          case 1: inv = y % 2 === 0; break;
+          case 2: inv = x % 3 === 0; break;
+          case 3: inv = (x + y) % 3 === 0; break;
+          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+          case 5: inv = x * y % 2 + x * y % 3 === 0; break;
+          case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+          default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
+        }
+        if (!fn[y][x] && inv) mod[y][x] = !mod[y][x];
+      }
+    }
+    function penalty() {
+      var p = 0, r, c, run, dark = 0, line;
+      for (r = 0; r < size; r++) {
+        run = 1;
+        for (c = 1; c < size; c++) { if (mod[r][c] === mod[r][c - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+      }
+      for (c = 0; c < size; c++) {
+        run = 1;
+        for (r = 1; r < size; r++) { if (mod[r][c] === mod[r - 1][c]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+      }
+      for (r = 0; r < size - 1; r++) for (c = 0; c < size - 1; c++) {
+        var v = mod[r][c]; if (v === mod[r][c + 1] && v === mod[r + 1][c] && v === mod[r + 1][c + 1]) p += 3;
+      }
+      var pat = [true, false, true, true, true, false, true, false, false, false, false];
+      function match(get) {
+        var f = true, g = true;
+        for (var t = 0; t < 11; t++) { if (get(t) !== pat[t]) f = false; if (get(t) !== pat[10 - t]) g = false; }
+        return f || g;
+      }
+      for (r = 0; r < size; r++) for (c = 0; c + 11 <= size; c++) {
+        if (match(function (t) { return mod[r][c + t]; })) p += 40;
+      }
+      for (c = 0; c < size; c++) for (r = 0; r + 11 <= size; r++) {
+        if (match(function (t) { return mod[r + t][c]; })) p += 40;
+      }
+      for (r = 0; r < size; r++) for (c = 0; c < size; c++) if (mod[r][c]) dark++;
+      var k2 = Math.ceil(Math.abs(dark * 20 - size * size * 10) / (size * size)) - 1;
+      p += Math.max(0, k2) * 10;
+      return p;
+    }
+    var best = 0, bestP = Infinity;
+    for (var m = 0; m < 8; m++) {
+      applyMask(m); drawFormat(m);
+      var pp = penalty();
+      if (pp < bestP) { bestP = pp; best = m; }
+      applyMask(m);
+    }
+    applyMask(best); drawFormat(best);
+    return { size: size, version: ver, modules: mod };
+  }
+
+  /* يرسم الرمز على لوحة canvas بحجم مناسب مع هامش أبيض */
+  function draw(canvas, bytes, ecl, target) {
+    var q = encode(bytes, ecl), quiet = 4, total = q.size + quiet * 2;
+    var scale = Math.max(3, Math.floor((target || 320) / total));
+    canvas.width = canvas.height = total * scale;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#000';
+    for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++)
+      if (q.modules[y][x]) g.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+    return q;
+  }
+  return { encode: encode, draw: draw };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var EXAM = window.__EXAM__;
+  var $ = function (id) { return document.getElementById(id); };
+  var TYPES = { mcq: 'اختيار من متعدد', tf: 'صح وخطأ', fill: 'إكمال الفراغ', essay: 'أسئلة مقالية' };
+  var LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+  var KEY = 'dx_' + EXAM.code + '_' + EXAM.variant;
+  var st = { name: '', answers: {}, startedAt: 0, submitted: null };
+  var timerId = null, finished = false;
+
+  function fmt(n) { n = Math.round(n * 100) / 100; return String(n); }
+  function load() { try { var s = localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); if (o && typeof o === 'object') st = o; } } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function show(id) { ['s-start', 's-exam', 's-done'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); }); window.scrollTo(0, 0); }
+
+  /* ---------- الشاشة الأولى ---------- */
+  $('h-inst').textContent = EXAM.institute;
+  $('h-title').textContent = EXAM.title;
+  $('h-course').textContent = EXAM.course + (EXAM.variantLabel ? ' — ' + EXAM.variantLabel : '');
+  var chips = ['عدد الأسئلة: ' + EXAM.questions.length, 'الدرجة: ' + fmt(EXAM.total)];
+  if (EXAM.duration > 0) chips.push('الزمن: ' + EXAM.duration + ' دقيقة');
+  if (EXAM.date) chips.push(EXAM.date);
+  chips.forEach(function (t) { var d = document.createElement('span'); d.className = 'chip'; d.textContent = t; $('h-info').appendChild(d); });
+  if (EXAM.duration > 0) $('startNote').textContent = 'سيبدأ العدّ التنازلي للزمن فور الضغط على «ابدأ الاختبار».';
+
+  $('btnStart').onclick = function () {
+    var n = $('inName').value.replace(/\s+/g, ' ').trim();
+    if (n.length < 3) { $('startErr').textContent = 'من فضلك اكتب اسمك الكامل.'; return; }
+    st.name = n; st.startedAt = Date.now(); st.answers = {}; st.submitted = null; save();
+    beginExam();
+  };
+
+  /* ---------- الأسئلة ---------- */
+  function isAnswered(q) {
+    var a = st.answers[q.id];
+    return a !== undefined && String(a).trim() !== '';
+  }
+  function updateProgress() {
+    var done = EXAM.questions.filter(isAnswered).length, tot = EXAM.questions.length;
+    $('progBar').style.width = (tot ? done * 100 / tot : 0) + '%';
+    $('answeredNote').textContent = 'أجبتَ عن ' + done + ' من ' + tot + ' سؤالاً.';
+    EXAM.questions.forEach(function (q) {
+      var el = $('q' + q.id); if (el) el.classList.toggle('done', isAnswered(q));
+    });
+  }
+  function setAns(q, v) { st.answers[q.id] = v; save(); updateProgress(); }
+
+  function buildQuestions() {
+    var list = $('qList'); list.innerHTML = '';
+    var lastType = null, n = 0;
+    EXAM.questions.forEach(function (q) {
+      n++;
+      if (q.t !== lastType) {
+        lastType = q.t;
+        var h = document.createElement('div'); h.className = 'sec-title'; h.textContent = TYPES[q.t] || ''; list.appendChild(h);
+      }
+      var card = document.createElement('div'); card.className = 'card q'; card.id = 'q' + q.id;
+      var head = document.createElement('div'); head.className = 'qt';
+      var pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = fmt(q.p) + ' درجة';
+      var num = document.createElement('span'); num.className = 'num'; num.textContent = n;
+      head.appendChild(pts); head.appendChild(num); head.appendChild(document.createTextNode(q.q));
+      card.appendChild(head);
+      if (q.t === 'mcq') {
+        q.o.forEach(function (o, k) {
+          var row = document.createElement('div'); row.className = 'opt';
+          var dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = LET[k] || (k + 1);
+          var tx = document.createElement('span'); tx.textContent = o.t;
+          row.appendChild(dot); row.appendChild(tx);
+          if (String(st.answers[q.id]) === String(o.i)) row.classList.add('on');
+          row.onclick = function () {
+            Array.prototype.forEach.call(card.querySelectorAll('.opt'), function (r) { r.classList.remove('on'); });
+            row.classList.add('on'); setAns(q, String(o.i));
+          };
+          card.appendChild(row);
+        });
+      } else if (q.t === 'tf') {
+        [['t', 'صح'], ['f', 'خطأ']].forEach(function (p) {
+          var row = document.createElement('div'); row.className = 'opt';
+          var dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = p[0] === 't' ? '✓' : '✗';
+          var tx = document.createElement('span'); tx.textContent = p[1];
+          row.appendChild(dot); row.appendChild(tx);
+          if (st.answers[q.id] === p[0]) row.classList.add('on');
+          row.onclick = function () {
+            Array.prototype.forEach.call(card.querySelectorAll('.opt'), function (r) { r.classList.remove('on'); });
+            row.classList.add('on'); setAns(q, p[0]);
+          };
+          card.appendChild(row);
+        });
+      } else {
+        var inp = q.t === 'essay' ? document.createElement('textarea') : document.createElement('input');
+        if (q.t !== 'essay') inp.type = 'text';
+        inp.placeholder = q.t === 'essay' ? 'اكتب إجابتك هنا…' : 'اكتب الإجابة…';
+        inp.value = st.answers[q.id] || '';
+        inp.oninput = function () { setAns(q, inp.value); };
+        card.appendChild(inp);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  /* ---------- المؤقت ---------- */
+  function tick() {
+    var total = EXAM.duration * 60, left = total - Math.floor((Date.now() - st.startedAt) / 1000);
+    if (left <= 0) { left = 0; clearInterval(timerId); if (!finished) { submit(true); } }
+    var m = Math.floor(left / 60), s = left % 60;
+    var t = $('timer'); t.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    t.classList.toggle('low', left <= 60);
+  }
+  function beginExam() {
+    $('barName').textContent = st.name;
+    buildQuestions(); updateProgress(); show('s-exam');
+    if (EXAM.duration > 0) { $('timer').classList.remove('hide'); tick(); timerId = setInterval(tick, 1000); }
+    window.onbeforeunload = function () { return finished ? undefined : 'ستفقد تقدمك إن غادرت الصفحة'; };
+  }
+
+  /* ---------- التسليم ---------- */
+  function ask(text, sub, yes) {
+    $('mText').textContent = text; $('mSub').textContent = sub; $('modal').classList.remove('hide');
+    $('mNo').onclick = function () { $('modal').classList.add('hide'); };
+    $('mYes').onclick = function () { $('modal').classList.add('hide'); yes(); };
+  }
+  $('btnFinish').onclick = function () {
+    var left = EXAM.questions.filter(function (q) { return !isAnswered(q); }).length;
+    ask('هل تريد تسليم الإجابات الآن؟', left > 0 ? 'لديك ' + left + ' سؤالاً بلا إجابة.' : 'لا يمكنك التعديل بعد التسليم.', function () { submit(false); });
+  };
+
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function b64url(bytes) {
+    var bin = '', i, CH = 0x8000;
+    for (i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function deflate(bytes) {
+    if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return Promise.resolve(null);
+    try {
+      var cs = new CompressionStream('deflate-raw');
+      var stream = new Blob([bytes]).stream().pipeThrough(cs);
+      return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function rid() { var s = '', a = 'abcdefghjkmnpqrstuvwxyz23456789'; for (var i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+
+  /* الصيغة: DX1.<رمز الاختبار>.<معرّف التسليم>.<ج>/<ن>.<z|p>.<بيانات base64url> */
+  function buildChunks() {
+    var ans = {};
+    EXAM.questions.forEach(function (q) {
+      var a = st.answers[q.id];
+      if (a === undefined || String(a).trim() === '') return;
+      a = String(a);
+      if (q.t === 'essay' && a.length > 600) a = a.slice(0, 600);
+      if (q.t === 'fill' && a.length > 200) a = a.slice(0, 200);
+      ans[q.id] = a;
+    });
+    var secs = Math.max(0, Math.round((Date.now() - st.startedAt) / 1000));
+    var json = JSON.stringify({ c: EXAM.code, v: EXAM.variant, n: st.name, a: ans, s: secs });
+    var raw = utf8(json);
+    return deflate(raw).then(function (z) {
+      var mode = 'p', body = raw;
+      if (z && z.length < raw.length) { mode = 'z'; body = z; }
+      var text = b64url(body), PART = 220, parts = [], i;
+      for (i = 0; i < text.length; i += PART) parts.push(text.slice(i, i + PART));
+      if (!parts.length) parts.push('');
+      var id = (st.submitted && st.submitted.id) || rid();
+      return parts.map(function (p, k) {
+        return 'DX1.' + EXAM.code + '.' + id + '.' + (k + 1) + '/' + parts.length + '.' + mode + '.' + p;
+      });
+    });
+  }
+
+  function submit(auto) {
+    if (finished) return;
+    finished = true; window.onbeforeunload = null; clearInterval(timerId);
+    buildChunks().then(function (chunks) {
+      st.submitted = { id: chunks[0].split('.')[2], chunks: chunks }; save();
+      showDone(chunks, auto);
+    });
+  }
+
+  function showDone(chunks, auto) {
+    $('doneName').textContent = st.name + (auto ? ' — انتهى الوقت وسُلّمت الإجابات تلقائياً' : '');
+    $('multiNote').textContent = chunks.length > 1
+      ? 'إجاباتك كبيرة فتوزّعت على ' + chunks.length + ' رموز. اعرضها على المدرس واحداً بعد الآخر بأي ترتيب.' : '';
+    var box = $('qrList'); box.innerHTML = '';
+    chunks.forEach(function (c, k) {
+      var card = document.createElement('div'); card.className = 'card qrbox';
+      var cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = chunks.length > 1 ? 'الرمز ' + (k + 1) + ' من ' + chunks.length : 'رمز الإجابة';
+      var cv = document.createElement('canvas');
+      try { QR.draw(cv, utf8(c), 'M', 360); } catch (e) { cap.textContent = 'تعذّر إنشاء الرمز، استخدم زر النسخ أدناه'; }
+      card.appendChild(cap); card.appendChild(cv); box.appendChild(card);
+    });
+    $('btnCopy').onclick = function () { copyText(chunks.join('\n')); };
+    show('s-done');
+  }
+
+  function copyText(t) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      $('copyMsg').textContent = ok ? 'تم النسخ. الصقه في رسالة للمدرس.' : 'تعذّر النسخ التلقائي.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { $('copyMsg').textContent = 'تم النسخ. الصقه في رسالة للمدرس.'; }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- البدء ---------- */
+  load();
+  if (st.submitted && st.submitted.chunks) { finished = true; showDone(st.submitted.chunks, false); }
+  else if (st.name && st.startedAt) {
+    $('inName').value = st.name;
+    if (Date.now() - st.startedAt < 1000 * 60 * 60 * 6) { beginExam(); }
+  }
+})();
+</script>
+</body>
+</html>

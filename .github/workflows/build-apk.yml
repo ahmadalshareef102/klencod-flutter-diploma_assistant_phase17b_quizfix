@@ -1,0 +1,93 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter project files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/main.dart
+          echo "Flutter source files found."
+
+      - name: Verify Android Gradle files
+        run: |
+          test -f android/app/build.gradle || test -f android/app/build.gradle.kts
+          echo "Android Gradle files found."
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze Flutter source
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run tests
+        continue-on-error: true
+        run: flutter test
+
+      - name: Build release APK (retry transient repository errors)
+        env:
+          GRADLE_OPTS: -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false
+        shell: bash
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            echo "APK build attempt ${attempt}/3"
+            flutter build apk --release --no-pub
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed (exit ${result}); waiting ${delay}s before retry."
+              sleep "$delay"
+            fi
+          done
+          echo "APK build failed after 3 attempts."
+          exit 1
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diploma-assistant-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

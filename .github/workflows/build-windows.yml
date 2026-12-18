@@ -1,0 +1,72 @@
+name: Build Windows App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # التثبيت عبر git (إجراء subosito يحتاج unzip وهو غير متوفر على مشغّل ويندوز)
+      - name: Install Flutter (stable) via git
+        shell: pwsh
+        run: |
+          git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$env:RUNNER_TEMP\flutter"
+          "$env:RUNNER_TEMP\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Create Windows runner (first time only)
+        shell: bash
+        run: |
+          if [ ! -d windows ]; then
+            flutter create --platforms=windows --project-name diploma_assistant --org com.smartskills .
+          fi
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Add native SQLite library for Windows (version resolved by pub)
+        continue-on-error: true
+        run: flutter pub add sqlite3_flutter_libs
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      # نسخ مكتبات Visual C++ بجوار التطبيق ليعمل على أي جهاز دون تثبيت إضافي
+      - name: Bundle Visual C++ runtime DLLs
+        shell: pwsh
+        run: |
+          $dst = "build/windows/x64/runner/Release"
+          foreach ($f in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+            Copy-Item "$env:SystemRoot\System32\$f" $dst -Force
+          }
+
+      - name: Package folder
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath diploma-assistant-windows.zip
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: diploma-assistant-windows
+          path: diploma-assistant-windows.zip
+          if-no-files-found: error
